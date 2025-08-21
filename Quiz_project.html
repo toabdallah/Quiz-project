@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster Pro - Create & Take Quizzes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #ffba08;
+            --danger: #f94144;
+            --info: #4895ef;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav li {
+            margin-left: 20px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        nav a:hover {
+            opacity: 0.8;
+        }
+        
+        .page {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            margin: 20px 0;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .btn-info {
+            background-color: var(--info);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .question-item {
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            background-color: var(--light);
+            transition: all 0.3s;
+        }
+        
+        .question-item:hover {
+            border-color: var(--primary);
+        }
+        
+        .remove-question {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: var(--danger);
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.5rem;
+            transition: transform 0.3s;
+        }
+        
+        .remove-question:hover {
+            transform: scale(1.2);
+        }
+        
+        .quiz-card {
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .quiz-card:hover {
+            transform: translateY(-8px);
+        }
+        
+        .option-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: white;
+            transition: background-color 0.3s;
+        }
+        
+        .option-item:hover {
+            background-color: var(--light);
+        }
+        
+        .option-item input[type="radio"] {
+            width: auto;
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+        
+        .score-display {
+            text-align: center;
+            font-size: 2.5rem;
+            margin: 30px 0;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: var(--light-gray);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--success);
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+        
+        .error-message {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .code-requirements {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .timer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px;
+            background-color: var(--light);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            min-width: 120px;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .feature-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .badge-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .badge-warning {
+            background-color: var(--warning);
+            color: var(--dark);
+        }
+        
+        .badge-info {
+            background-color: var(--info);
+            color: white;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .search-box input {
+            flex: 1;
+        }
+        
+        .quiz-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .quiz-thumbnail {
+            height: 160px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            margin: -25px -25px 25px -25px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: var(--dark);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.5s;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .toast-success {
+            background-color: var(--success);
+        }
+        
+        .toast-error {
+            background-color: var(--danger);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            background-color: var(--dark);
+            color: white;
+            margin-top: 40px;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .social-links a {
+            color: white;
+            font-size: 1.5rem;
+            transition: color 0.3s;
+        }
+        
+        .social-links a:hover {
+            color: var(--primary);
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            nav ul {
+                margin-top: 15px;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            nav li {
+                margin: 0;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                flex-direction: column;
+            }
+            
+            .quiz-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-brain"></i> QuizMaster Pro
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" onclick="showPage('home')"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="#" onclick="showPage('create')"><i class="fas fa-plus-circle"></i> Create Quiz</a></li>
+                    <li><a href="#" onclick="showPage('take')"><i class="fas fa-play-circle"></i> Take Quiz</a></li>
+                    <li><a href="#" onclick="showPage('browse')"><i class="fas fa-compass"></i> Browse</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <div class="card">
+                <h1>Welcome to QuizMaster Pro</h1>
+                <p>Create your own quiz sets or take quizzes created by others using unique access codes.</p>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-quizzes">0</div>
+                        <div class="stat-label">Total Quizzes</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-questions">0</div>
+                        <div class="stat-label">Total Questions</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-participants">0</div>
+                        <div class="stat-label">Participants</div>
+                    </div>
+                </div>
+                
+                <div class="feature-grid">
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <h3>Create Quizzes</h3>
+                        <p>Design your own quiz with custom questions, points, and access codes</p>
+                        <a href="#" class="btn" onclick="showPage('create')">Get Started</a>
+                    </div>
+                    
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <h3>Take Quizzes</h3>
+                        <p>Enter a code to access and answer quiz questions with real-time scoring</p>
+                        <a href="#" class="btn" onclick="showPage('take')">Enter Code</a>
+                    </div>
+                    
+                    <div class="card feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-compass"></i>
+                        </div>
+                        <h3>Browse Quizzes</h3>
+                        <p>Discover and explore quizzes created by other users in our community</p>
+                        <a href="#" class="btn" onclick="showPage('browse')">Browse Now</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Recently Created Quizzes</h2>
+                <div id="recent-quizzes">
+                    <p>No quizzes created yet. Be the first to create one!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Quiz Page -->
+        <div id="create" class="page">
+            <div class="card">
+                <h2>Create a New Quiz</h2>
+                
+                <div class="form-group">
+                    <label for="quiz-topic"><i class="fas fa-book"></i> Quiz Topic</label>
+                    <input type="text" id="quiz-topic" placeholder="Enter quiz topic">
+                </div>
+                
+                <div class="form-group">
+                    <label for="quiz-description"><i class="fas fa-align-left"></i> Description (Optional)</label>
+                    <textarea id="quiz-description" placeholder="Describe your quiz" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="quiz-code"><i class="fas fa-key"></i> Access Code</label>
+                    <input type="text" id="quiz-code" placeholder="Enter 4-8 character code" 
+                           pattern="[A-Za-z0-9_-]{4,8}" 
+                           title="4-8 alphanumeric characters, hyphens, or underscores">
+                    <div class="code-requirements">
+                        <i class="fas fa-info-circle"></i> Must be 4-8 characters, containing only letters, numbers, hyphens, and underscores.
+                    </div>
+                    <div id="code-error" class="error-message"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="quiz-time-limit"><i class="fas fa-clock"></i> Time Limit (Minutes, Optional)</label>
+                    <input type="number" id="quiz-time-limit" min="1" placeholder="Enter time limit in minutes">
+                </div>
+                
+                <h3><i class="fas fa-question-circle"></i> Questions</h3>
+                <div id="questions-container">
+                    <!-- Questions will be added here -->
+                </div>
+                
+                <button class="btn" onclick="addQuestion()"><i class="fas fa-plus"></i> Add Question</button>
+                <button class="btn btn-success" onclick="validateAndSaveQuiz()" style="float: right;"><i class="fas fa-save"></i> Save Quiz</button>
+            </div>
+        </div>
+
+        <!-- Take Quiz Page -->
+        <div id="take" class="page">
+            <div class="card">
+                <h2><i class="fas fa-play"></i> Take a Quiz</h2>
+                
+                <div class="form-group">
+                    <label for="participant-name"><i class="fas fa-user"></i> Your Name</label>
+                    <input type="text" id="participant-name" placeholder="Enter your name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="quiz-code-input"><i class="fas fa-key"></i> Quiz Code</label>
+                    <input type="text" id="quiz-code-input" placeholder="Enter quiz code">
+                    <div id="take-code-error" class="error-message"></div>
+                </div>
+                
+                <button class="btn" onclick="validateAndLoadQuiz()"><i class="fas fa-search"></i> Load Quiz</button>
+            </div>
+            
+            <div id="quiz-container" style="display: none;">
+                <!-- Quiz will be displayed here -->
+            </div>
+            
+            <div id="quiz-results" style="display: none;">
+                <!-- Results will be displayed here -->
+            </div>
+        </div>
+
+        <!-- Browse Quizzes Page -->
+        <div id="browse" class="page">
+            <div class="card">
+                <h2><i class="fas fa-compass"></i> Browse Quizzes</h2>
+                
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Search quizzes by topic, code, or description">
+                    <button class="btn btn-info" onclick="searchQuizzes()"><i class="fas fa-search"></i> Search</button>
+                </div>
+                
+                <div class="quiz-list" id="browse-quizzes">
+                    <!-- Quizzes will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container footer-content">
+            <div>
+                <h3>QuizMaster Pro</h3>
+                <p>Create and share quizzes with your friends, students, or community</p>
+            </div>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-github"></i></a>
+            </div>
+            <p>&copy; 2023 QuizMaster Pro. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Operation completed successfully</span>
+    </div>
+
+    <script>
+        // Data storage
+        let quizzes = JSON.parse(localStorage.getItem('quizzes')) || [];
+        let currentQuiz = null;
+        let currentAnswers = [];
+        let timerInterval = null;
+        let timeLeft = 0;
+        
+        // Page navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            if (pageId === 'browse') {
+                displayBrowseQuizzes();
+            } else if (pageId === 'home') {
+                updateStats();
+            }
+        }
+        
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = toast.querySelector('i');
+            
+            toastMessage.textContent = message;
+            
+            // Remove previous classes
+            toast.className = 'toast';
+            
+            // Add appropriate class
+            if (type === 'success') {
+                toast.classList.add('toast-success');
+                toastIcon.className = 'fas fa-check-circle';
+            } else if (type === 'error') {
+                toast.classList.add('toast-error');
+                toastIcon.className = 'fas fa-exclamation-circle';
+            }
+            
+            // Show toast
+            toast.classList.add('show');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Update statistics on home page
+        function updateStats() {
+            const totalQuizzes = quizzes.length;
+            const totalQuestions = quizzes.reduce((acc, quiz) => acc + quiz.questions.length, 0);
+            const totalParticipants = quizzes.reduce((acc, quiz) => acc + (quiz.participants || 0), 0);
+            
+            document.getElementById('total-quizzes').textContent = totalQuizzes;
+            document.getElementById('total-questions').textContent = totalQuestions;
+            document.getElementById('total-participants').textContent = totalParticipants;
+        }
+        
+        // Validate code format (4-8 alphanumeric, hyphen, underscore)
+        function isValidCode(code) {
+            const codeRegex = /^[A-Za-z0-9_-]{4,8}$/;
+            return codeRegex.test(code);
+        }
+        
+        // Quiz creation functions
+        function addQuestion() {
+            const questionsContainer = document.getElementById('questions-container');
+            const questionCount = questionsContainer.children.length + 1;
+            
+            const questionHtml = `
+                <div class="question-item">
+                    <span class="remove-question" onclick="removeQuestion(this)">×</span>
+                    <div class="form-group">
+                        <label>Question ${questionCount}</label>
+                        <input type="text" placeholder="Enter question" class="question-text">
+                    </div>
+                    <div class="form-group">
+                        <label>Points</label>
+                        <input type="number" min="1" value="1" class="question-points">
+                    </div>
+                    <div class="form-group">
+                        <label>Options (mark the correct answer)</label>
+                        <div class="option-item">
+                            <input type="radio" name="correct-${questionCount}" value="0">
+                            <input type="text" placeholder="Option 1" class="question-option">
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="correct-${questionCount}" value="1">
+                            <input type="text" placeholder="Option 2" class="question-option">
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="correct-${questionCount}" value="2">
+                            <input type="text" placeholder="Option 3" class="question-option">
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="correct-${questionCount}" value="3">
+                            <input type="text" placeholder="Option 4" class="question-option">
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            questionsContainer.insertAdjacentHTML('beforeend', questionHtml);
+        }
+        
+        function removeQuestion(element) {
+            element.parentElement.remove();
+            // Renumber questions
+            document.querySelectorAll('.question-item').forEach((item, index) => {
+                item.querySelector('label').textContent = `Question ${index + 1}`;
+            });
+        }
+        
+        function validateAndSaveQuiz() {
+            const topic = document.getElementById('quiz-topic').value;
+            const description = document.getElementById('quiz-description').value;
+            const code = document.getElementById('quiz-code').value;
+            const timeLimit = document.getElementById('quiz-time-limit').value;
+            const codeError = document.getElementById('code-error');
+            
+            // Reset error message
+            codeError.textContent = '';
+            
+            // Validate code format
+            if (!isValidCode(code)) {
+                codeError.textContent = 'Code must be 4-8 characters and can only contain letters, numbers, hyphens, and underscores.';
+                return;
+            }
+            
+            if (!topic) {
+                showToast('Please enter a quiz topic', 'error');
+                return;
+            }
+            
+            const questions = [];
+            const questionItems = document.querySelectorAll('.question-item');
+            
+            if (questionItems.length === 0) {
+                showToast('Please add at least one question', 'error');
+                return;
+            }
+            
+            questionItems.forEach(item => {
+                const text = item.querySelector('.question-text').value;
+                const points = parseInt(item.querySelector('.question-points').value);
+                const options = Array.from(item.querySelectorAll('.question-option')).map(opt => opt.value);
+                const correctIndex = parseInt(item.querySelector('input[type="radio"]:checked')?.value || 0);
+                
+                if (text && options.every(opt => opt)) {
+                    questions.push({
+                        text,
+                        points,
+                        options,
+                        correctIndex
+                    });
+                }
+            });
+            
+            if (questions.length === 0) {
+                showToast('Please complete all questions', 'error');
+                return;
+            }
+            
+            // Check if code already exists
+            if (quizzes.some(quiz => quiz.code === code)) {
+                codeError.textContent = 'This code is already in use. Please choose a different one.';
+                return;
+            }
+            
+            const newQuiz = {
+                topic,
+                description,
+                code,
+                timeLimit: timeLimit ? parseInt(timeLimit) : null,
+                questions,
+                createdAt: new Date().toISOString(),
+                participants: 0
+            };
+            
+            quizzes.push(newQuiz);
+            localStorage.setItem('quizzes', JSON.stringify(quizzes));
+            
+            showToast('Quiz created successfully!');
+            
+            // Reset form
+            document.getElementById('quiz-topic').value = '';
+            document.getElementById('quiz-description').value = '';
+            document.getElementById('quiz-code').value = '';
+            document.getElementById('quiz-time-limit').value = '';
+            document.getElementById('questions-container').innerHTML = '';
+            
+            showPage('home');
+            displayRecentQuizzes();
+            updateStats();
+        }
+        
+        // Quiz taking functions
+        function validateAndLoadQuiz() {
+            const participantName = document.getElementById('participant-name').value;
+            const code = document.getElementById('quiz-code-input').value;
+            const codeError = document.getElementById('take-code-error');
+            
+            // Reset error message
+            codeError.textContent = '';
+            
+            if (!participantName) {
+                showToast('Please enter your name', 'error');
+                return;
+            }
+            
+            if (!isValidCode(code)) {
+                codeError.textContent = 'Invalid code format. Must be 4-8 characters with only letters, numbers, hyphens, and underscores.';
+                return;
+            }
+            
+            currentQuiz = quizzes.find(quiz => quiz.code === code);
+            
+            if (!currentQuiz) {
+                codeError.textContent = 'Quiz not found. Please check the code and try again.';
+                return;
+            }
+            
+            // Update participant count
+            currentQuiz.participants = (currentQuiz.participants || 0) + 1;
+            localStorage.setItem('quizzes', JSON.stringify(quizzes));
+            updateStats();
+            
+            document.getElementById('quiz-container').style.display = 'block';
+            
+            let timerHtml = '';
+            if (currentQuiz.timeLimit) {
+                timeLeft = currentQuiz.timeLimit * 60; // Convert to seconds
+                timerHtml = `
+                    <div class="timer">
+                        <i class="fas fa-clock"></i>
+                        <div>Time Remaining: <span id="time-display">${formatTime(timeLeft)}</span></div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('quiz-container').innerHTML = `
+                <div class="card">
+                    <h2>${currentQuiz.topic}</h2>
+                    ${currentQuiz.description ? `<p>${currentQuiz.description}</p>` : ''}
+                    <p>Participant: <strong>${participantName}</strong></p>
+                    ${timerHtml}
+                    
+                    <div class="progress-bar">
+                        <div class="progress" id="quiz-progress" style="width: 0%"></div>
+                    </div>
+                    
+                    <form id="quiz-form">
+                        ${currentQuiz.questions.map((question, qIndex) => `
+                            <div class="question-item">
+                                <h3>${qIndex + 1}. ${question.text} <span class="badge badge-info">${question.points} pts</span></h3>
+                                ${question.options.map((option, oIndex) => `
+                                    <div class="option-item">
+                                        <input type="radio" name="answer-${qIndex}" id="option-${qIndex}-${oIndex}" value="${oIndex}">
+                                        <label for="option-${qIndex}-${oIndex}">${option}</label>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `).join('')}
+                        
+                        <button type="button" class="btn btn-success" onclick="submitQuiz()"><i class="fas fa-paper-plane"></i> Submit Answers</button>
+                    </form>
+                </div>
+            `;
+            
+            // Start timer if time limit is set
+            if (currentQuiz.timeLimit) {
+                startTimer();
+            }
+            
+            // Update progress bar as user answers questions
+            document.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.addEventListener('change', updateProgress);
+            });
+        }
+        
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('time-display').textContent = formatTime(timeLeft);
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showToast('Time is up! Submitting your answers...', 'error');
+                    setTimeout(submitQuiz, 1000);
+                }
+            }, 1000);
+        }
+        
+        function updateProgress() {
+            const totalQuestions = currentQuiz.questions.length;
+            const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+            const progress = (answeredQuestions / totalQuestions) * 100;
+            
+            document.getElementById('quiz-progress').style.width = `${progress}%`;
+        }
+        
+        function submitQuiz() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            const form = document.getElementById('quiz-form');
+            let score = 0;
+            let totalPoints = 0;
+            
+            currentAnswers = [];
+            
+            currentQuiz.questions.forEach((question, index) => {
+                totalPoints += question.points;
+                
+                const selectedOption = form.querySelector(`input[name="answer-${index}"]:checked`);
+                const userAnswer = selectedOption ? parseInt(selectedOption.value) : -1;
+                
+                currentAnswers.push({
+                    question: question.text,
+                    userAnswer,
+                    correctAnswer: question.correctIndex,
+                    isCorrect: userAnswer === question.correctIndex,
+                    points: question.points
+                });
+                
+                if (userAnswer === question.correctIndex) {
+                    score += question.points;
+                }
+            });
+            
+            // Calculate percentage
+            const percentage = Math.round((score / totalPoints) * 100);
+            
+            // Display results
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('quiz-results').style.display = 'block';
+            
+            document.getElementById('quiz-results').innerHTML = `
+                <div class="card">
+                    <h2>Quiz Results</h2>
+                    <div class="score-display">
+                        ${score}/${totalPoints} (${percentage}%)
+                    </div>
+                    
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${score}/${totalPoints}</div>
+                            <div class="stat-label">Points</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${percentage}%</div>
+                            <div class="stat-label">Score</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${currentAnswers.filter(a => a.isCorrect).length}/${currentAnswers.length}</div>
+                            <div class="stat-label">Correct Answers</div>
+                        </div>
+                    </div>
+                    
+                    <h3>Question Review:</h3>
+                    ${currentAnswers.map((answer, index) => `
+                        <div class="question-item ${answer.isCorrect ? 'correct' : 'incorrect'}">
+                            <h4>${index + 1}. ${answer.question}</h4>
+                            <p>Your answer: <strong>${answer.userAnswer >= 0 ? currentQuiz.questions[index].options[answer.userAnswer] : 'Not answered'}</strong></p>
+                            <p>Correct answer: <strong>${currentQuiz.questions[index].options[answer.correctAnswer]}</strong></p>
+                            <p class="${answer.isCorrect ? 'badge-success' : 'badge-danger'} badge">${answer.isCorrect ? '✓ Correct' : '✗ Incorrect'} (${answer.points} points)</p>
+                        </div>
+                    `).join('')}
+                    
+                    <button class="btn" onclick="showPage('take')"><i class="fas fa-redo"></i> Take Another Quiz</button>
+                </div>
+            `;
+        }
+        
+        // Display recent quizzes on home page
+        function displayRecentQuizzes() {
+            const recentContainer = document.getElementById('recent-quizzes');
+            
+            if (quizzes.length === 0) {
+                recentContainer.innerHTML = '<p>No quizzes created yet. Be the first to create one!</p>';
+                return;
+            }
+            
+            // Show latest quizzes first
+            const recentQuizzes = [...quizzes].reverse().slice(0, 6);
+            
+            recentContainer.innerHTML = `
+                <div class="quiz-list">
+                    ${recentQuizzes.map(quiz => `
+                        <div class="card quiz-card" onclick="openQuiz('${quiz.code}')">
+                            <div class="quiz-thumbnail">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h3>${quiz.topic}</h3>
+                            ${quiz.description ? `<p>${quiz.description}</p>` : ''}
+                            <p><strong>Code:</strong> ${quiz.code}</p>
+                            <p><strong>Questions:</strong> ${quiz.questions.length}</p>
+                            <p><strong>Created:</strong> ${new Date(quiz.createdAt).toLocaleDateString()}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        // Display quizzes for browsing
+        function displayBrowseQuizzes() {
+            const browseContainer = document.getElementById('browse-quizzes');
+            
+            if (quizzes.length === 0) {
+                browseContainer.innerHTML = '<p>No quizzes available yet. Create the first one!</p>';
+                return;
+            }
+            
+            // Show all quizzes
+            browseContainer.innerHTML = `
+                <div class="quiz-list">
+                    ${quizzes.map(quiz => `
+                        <div class="card quiz-card">
+                            <div class="quiz-thumbnail">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h3>${quiz.topic}</h3>
+                            ${quiz.description ? `<p>${quiz.description}</p>` : ''}
+                            <p><strong>Code:</strong> ${quiz.code}</p>
+                            <p><strong>Questions:</strong> ${quiz.questions.length}</p>
+                            <p><strong>Participants:</strong> ${quiz.participants || 0}</p>
+                            <button class="btn btn-sm" onclick="openQuiz('${quiz.code}')"><i class="fas fa-play"></i> Take This Quiz</button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        // Search quizzes
+        function searchQuizzes() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const browseContainer = document.getElementById('browse-quizzes');
+            
+            if (!searchTerm) {
+                displayBrowseQuizzes();
+                return;
+            }
+            
+            const filteredQuizzes = quizzes.filter(quiz => 
+                quiz.topic.toLowerCase().includes(searchTerm) || 
+                quiz.code.toLowerCase().includes(searchTerm) ||
+                (quiz.description && quiz.description.toLowerCase().includes(searchTerm))
+            );
+            
+            if (filteredQuizzes.length === 0) {
+                browseContainer.innerHTML = '<p>No quizzes found matching your search.</p>';
+                return;
+            }
+            
+            browseContainer.innerHTML = `
+                <div class="quiz-list">
+                    ${filteredQuizzes.map(quiz => `
+                        <div class="card quiz-card">
+                            <div class="quiz-thumbnail">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h3>${quiz.topic}</h3>
+                            ${quiz.description ? `<p>${quiz.description}</p>` : ''}
+                            <p><strong>Code:</strong> ${quiz.code}</p>
+                            <p><strong>Questions:</strong> ${quiz.questions.length}</p>
+                            <p><strong>Participants:</strong> ${quiz.participants || 0}</p>
+                            <button class="btn btn-sm" onclick="openQuiz('${quiz.code}')"><i class="fas fa-play"></i> Take This Quiz</button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        function openQuiz(code) {
+            document.getElementById('quiz-code-input').value = code;
+            showPage('take');
+        }
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            displayRecentQuizzes();
+            updateStats();
+        });
+    </script>
+</body>
+</html>
